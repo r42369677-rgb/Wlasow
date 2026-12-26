@@ -1,0 +1,22 @@
+name: build-asi
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+      - name: Get libraries
+        run: |
+          git clone --depth 1 --branch v1.91.5 https://github.com/ocornut/imgui.git
+          git clone --depth 1 --branch v1.3.3 https://github.com/TsudaKageyu/minhook.git
+      - name: Compile
+        shell: cmd
+        run: cl /nologo /LD /MT /O2 /EHsc /utf-8 /std:c++17 /Iimgui /Iimgui\backends /Iminhook\include wlasow_visuals.cpp imgui\imgui.cpp imgui\imgui_draw.cpp imgui\imgui_tables.cpp imgui\imgui_widgets.cpp imgui\backends\imgui_impl_dx9.cpp imgui\backends\imgui_impl_win32.cpp minhook\src\buffer.c minhook\src\hook.c minhook\src\trampoline.c minhook\src\hde\hde32.c /Fe:WlasowSQ.asi /link d3d9.lib user32.lib gdi32.lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WlasowSQ
+          path: WlasowSQ.asi
